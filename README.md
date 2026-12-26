@@ -1,102 +1,122 @@
 # ViceHUD-TV (GameSub-TV)
 
-> **PS5 直连安卓智能显示器（HDMI 实时画面）的 GTA VI 补充中文字幕与四通道 HUD 插件（Android TV + PC 算力协同双模式）**
->
-> 面向**未越狱 PS5** 玩家：PS5 视频直接输出到 Redmi G Pro 32U 2026 等运行 Android 14 / TV 系统的显示器，显示器本地采集 HDMI PCM 音频，通过声纹识别实时叠加中文字幕与原生风格 HUD（支持显示器本地独立模式与局域网 PC 满血算力协同模式）。
+<p align="center">
+  <b>面向未越狱 PS5 + 安卓智能显示器的 GTA VI 补充中文字幕与四通道 HUD 增强方案（Android TV + PC 算力协同双模式）</b>
+</p>
 
-> 💡 **如果你使用的是已越狱 PS5**：强烈推荐姐妹项目 [**ViceHUD-Native**](https://github.com/vyouweiyou/ViceHUD-Native)——纯 PS5 本机离线事件驱动方案，无需安卓显示器、无需声纹库（整包仅 ~68 MB）、直接在 PS5 4K 原生舞台渲染，延迟更低且带游戏内手柄设置面板。
+<p align="center">
+  <b>简体中文</b> | <a href="README.en.md">English</a> ·
+  <a href="https://github.com/vyouweiyou/ViceHUD-TV/releases">下载 Release</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href="https://github.com/vyouweiyou/ViceHUD-Native">已越狱 PS5 本机版 (ViceHUD-Native)</a>
+</p>
 
 ---
 
-## 两个版本如何选择？
+## 简介与版本选择
+
+**ViceHUD-TV** 将 PS5 视频信号直接输出到支持 Android 14 / TV 系统的显示器（已实机验证 **Redmi G Pro 32U 2026**），在显示器内部采集 48 kHz HDMI PCM 音频，通过声纹匹配实时叠加四通道中文字幕与原生风格 HUD，**无需越狱 PS5，也无需 HDMI 采集卡**。
 
 | 维度 | ViceHUD-TV（本仓库，`v0.8.0`） | [ViceHUD-Native](https://github.com/vyouweiyou/ViceHUD-Native) |
 | :--- | :--- | :--- |
 | 适用主机 | **原版未越狱 PS5**（任意主机 HDMI 信号源） | 已越狱 PS5（需 ELF Payload 加载环境） |
 | 音频来源 | 安卓显示器内部 HDMI PCM 音频采集 | 读取 PS5 游戏内部音频引擎事件与时钟 |
-| 字幕同步 | 声纹指纹匹配（基于 Veyra 2026.12.7 四库） | 游戏原生播放时钟（零声纹库） |
+| 字幕同步 | 声纹指纹匹配（基于 Veyra `2026.12.7` 四库） | 游戏原生播放时钟（零声纹库） |
 | 所需资源 | 约数 GB Veyra 四库音频指纹数据库 | 约 68 MB 压缩字幕索引 |
-| 硬件依赖 | 支持 HDMI In 音频采集与 `TvView` / 悬浮窗的安卓显示器（已验证 Redmi G Pro 32U 2026） | 普通显示器即可 |
+| 硬件依赖 | 支持 HDMI In 音频采集与 `TvView` / 悬浮窗的安卓显示器 | 普通显示器即可 |
 | 运行模式 | 显示器本地独立 / 局域网 PC 算力协同双模式 | 100% PS5 本机纯离线 |
 
 ---
 
-## 核心特性（ViceHUD `v0.8.0`）
+## 玩家快速上手
 
-- **双运行模式自由切换**：
-  - **PC 满血算力协同模式（推荐）**：显示器通过局域网 TCP（端口 `37890`）或 USB `adb reverse` 将 48 kHz 立体声 HDMI PCM 实时流式推送给 PC 端 [gamesub_pc_server.py](pc-server/gamesub_pc_server.py)，PC 运行无降频满血 C++20 加速四库识别并将 HUD 状态实时回传显示器；支持 UDP 广播（端口 `37891`）自动发现 PC，无需手动输 IP。
-  - **显示器本地独立模式**：不开电脑时，显示器内置 Chaquopy + arm64 C++20 原生 DSP 引擎直接读取显示器本机存储的 Veyra 四库数据库运行识别。
-- **四通道原生 Canvas HUD**：
-  - **左侧警务战术面板**：覆盖警用无线电与调度，含事件状态机、分级着色、衣着/车辆双栏与长句滚动。
-  - **右侧连续滚动双语歌词**：平滑滚动歌词、歌名/歌手与动态均衡指示条，可调字号与位置。
-  - **底部对白与电台字幕**：NPC 路人对话、电台 DJ / 脱口秀节目；内置原生剧情对白保护区自动避让（画面高度 76%–86%），支持导入 `hud-layout.json` 自定义布局。
-- **HDMI 直通 + 音频诊断工具**：内置 HDMI PCM 采样诊断、36 秒四通道演示与 Veyra 数据库完整性检查。
+### 1. 下载显示器端 APK
+前往 [Releases](https://github.com/vyouweiyou/ViceHUD-TV/releases) 下载最新版 **`ViceHUD-0.8.0-Veyra.apk`** 并安装到安卓显示器。
 
----
-
-## 目录结构
-
-```text
-ViceHUD-TV/
-├── prototype/
-│   ├── tif/              # Android TV 主应用（TvViewActivity、四通道 HUD、PC 协同客户端、HDMI PCM 采集）
-│   ├── full/             # Gradle + Chaquopy 构建配置、Veyra 适配补丁与 arm64/x64 C++20 原生加速库
-│   │   └── native/       # compat_fast.cpp, gs_dsp.cpp, npc_votes_fast.cpp
-│   ├── src/              # 第一阶段悬浮窗探针源码
-│   ├── veyra/            # Veyra 2026.12.7 数据集清单与整理脚本
-│   └── tests/            # HUD 几何布局单元测试
-├── pc-server/            # Windows PC 满血算力协同服务端（TCP 37890 + UDP 37891 自动发现 + 静默自启脚本）
-├── docs/                 # 架构分析、设备调查报告、上游仓库调研与路线图
-│   ├── ARCHITECTURE.md
-│   ├── DEVICE_REPORT.md
-│   ├── UPSTREAM_ANALYSIS.md
-│   └── ROADMAP.md
-└── LICENSE               # GNU General Public License v3.0
-```
-
----
-
-## 使用说明（快速上手）
-
-### 1. 准备 Veyra 四库数据（`2026.12.7`）
-本仓库**不包含**声纹与字幕数据库文件。请前往上游项目官方发布页获取 `localizationplus-db-2026.12.7` 四库资源（电台、歌曲、NPC、警频）：
+### 2. 准备 Veyra 四库数据（与程序版本独立管理）
+本仓库**不包含**声纹与字幕数据库文件。请前往上游官方发行页下载并校验 **`localizationplus-db-2026.12.7`** 四库资源（电台、歌曲、NPC、警频）：
 - 官方发行页：https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7
-- 准备与校验说明见 [docs/UPSTREAM_ANALYSIS.md](docs/UPSTREAM_ANALYSIS.md) 与 [prototype/veyra/stage.py](prototype/veyra/stage.py)。
+- 整理与目录校验脚本见 [prototype/veyra/stage.py](prototype/veyra/stage.py) 与 [docs/UPSTREAM_ANALYSIS.md](docs/UPSTREAM_ANALYSIS.md)。
+- **本地独立模式**：将整理后的 `GameSub` 资源目录复制到显示器应用专属目录 `Android/data/local.gamesubtv.tifprobe/files/veyra/GameSub`。
+- **PC 协同模式**：将整理后的 `GameSub` 资源目录放在 PC 端 `../GameSub-TV-Data/veyra-db/staged-2026.12.7/GameSub` 或 `%LOCALAPPDATA%\GameSub-TV\veyra-db\staged-2026.12.7\GameSub`。
 
-### 2. 安装显示器端 APK
-- 从本仓库 [Releases](https://github.com/vyouweiyou/ViceHUD-TV/releases) 下载 `ViceHUD-0.8.0-Veyra.apk` 安装到显示器（或按下方说明从源码自行编译）。
-- 在显示器上打开 **ViceHUD**，按需授予录音与悬浮窗权限，选择 **HDMI 2 · PS5 · 实时字幕** 即可开始。
-
-### 3. 启动 PC 满血算力协同模式（可选，推荐）
-1. 确保 PC 安装了 Python 3.10+（含 `numpy`、`scipy`）以及 MinGW `g++`（用于首次自动编译 `pc-server/native/gamesub_compat.dll`，或通过环境变量 `MINGW_GXX` 指定编译器路径）。
-2. 如使用 Wi-Fi / 局域网连接，以管理员身份运行一次 [pc-server/allow_wifi_firewall.bat](pc-server/allow_wifi_firewall.bat) 放行 TCP `37890` / UDP `37891`。
-3. 双击 [pc-server/start_server.bat](pc-server/start_server.bat) 启动服务（静默后台启动可用 [pc-server/start_silent.vbs](pc-server/start_silent.vbs)，停止用 [pc-server/stop_server.bat](pc-server/stop_server.bat)）；显示器端会自动发现并连接 PC。
+### 3. 打开显示器端开始使用
+1. 在显示器应用列表打开 **ViceHUD**，按提示授予录音与悬浮窗权限。
+2. 选择 **HDMI 2 · PS5 · 实时字幕**（或 **HDMI 1 · 电脑 · 实时字幕**）；确认提示 **Veyra 四库已就绪** 即可开始游玩，按遥控器返回键随时退出。
+3. 菜单内可切换 **PC 满血算力协同** / **显示器本地独立** 模式、调节对白/歌词位置与字号，或通过 ADB 导入自定义的 `hud-layout.json` 布局（自动避让 76%–86% 原生剧情对白保护区）。
 
 ---
 
-## 从源码构建 APK
+## 设备与环境兼容性矩阵
 
-由于构建脚本会基于上游 `Veyra-LocalizationPlus` 的 Python 模块打运行时补丁并链接 `peak_loops.cpp`，从源码构建前请先检出上游仓库：
+| 设备 / 环境 | 系统版本 | 支持状态 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **Redmi G Pro 32U 2026** | Android 14 (API 34, arm64-v8a) | ✅ 已实机验证 | `TvView` 直通 + HDMI 内部 48 kHz PCM 采集 + 四通道 Canvas HUD 全通 |
+| 其他小米 / 红米系 Android TV 显示器 | Android 11–14 (arm64-v8a) | 🧪 实验性 | 需固件支持 `TvView` 与 HDMI In 内部音频路由，可用内置「HDMI 音频输入诊断」先行验证 |
+| 第三方品牌 Android TV / 电视盒子 | Android 8.0+ (API 26+) | ⚠️ 未实机验证 | 若系统屏蔽第三方应用采集 HDMI 音频或禁止覆盖 HDMI 图层，需参考 [docs/DEVICE_REPORT.md](docs/DEVICE_REPORT.md) 做设备核验 |
+| PC 协同服务端（Windows 10/11 x64） | Python 3.10+ | ✅ 已实机验证 | 支持局域网 TCP `37890` / UDP `37891` 自动发现与 USB `adb reverse` |
+
+---
+
+## 核心特性（v0.8.0）
+
+- **PC 满血算力协同模式（推荐）**：显示器通过局域网或 USB `adb reverse` 实时推送 48 kHz 立体声 HDMI PCM 给 PC 端，PC 运行无降频 C++20 加速四库引擎并将 HUD 状态实时回传显示器，支持 UDP 自动发现免填 IP。
+- **显示器本地独立模式**：不开电脑时，显示器内置 Chaquopy Python 3.10 + arm64 C++20 原生 DSP 库直接运行四库识别。
+- **四通道原生 Canvas HUD**：左侧警务战术面板（状态机/分级着色/衣着双栏/长句滚动）、右侧连续滚动双语歌词（歌名/歌手/动效指示条）、底部 NPC 与电台节目字幕（原生剧情保护区裁让）。
+- **内置诊断工具**：HDMI PCM 采样电平检查、36 秒四通道演示与 Veyra 数据库只读校验。
+
+---
+
+## 常见问题排查（FAQ）
+
+1. **如何确认我的显示器能不能采到 HDMI 内部音频？**
+   进入应用内 **「诊断与演示 → HW5 / HW6 音频输入诊断」**，播放游戏声音或参考音频，查看 14 秒 48 kHz PCM 采样报告中的峰值与 RMS 是否正常（非全零且路由为 HDMI）。
+2. **PC 协同模式连不上显示器怎么办？**
+   - Wi-Fi / 局域网：以管理员身份运行一次 [pc-server/allow_wifi_firewall.bat](pc-server/allow_wifi_firewall.bat) 放行 TCP `37890` 与 UDP `37891`，并确保 PC 与显示器在同一子网。
+   - USB 直连：确认 ADB 已授权，运行 `adb reverse tcp:37890 tcp:37890`（`start_silent.vbs` 会尝试自动建立）。
+3. **为什么要把 `upstream/` 排除在仓库之外？**
+   上游 `Veyra-LocalizationPlus` 等仓库体积较大且各自独立维护，源码构建时按下方步骤拉取即可，避免重复分发。
+
+---
+
+## 开发者构建与 PC 服务端部署
+
+### 1. 检出上游仓库并准备适配代码（构建 APK 与运行 PC 服务端均需此步）
+
+`prototype/full/prepare.py` 会读取上游 `Veyra-LocalizationPlus` 的 Python 模块打补丁生成 `prototype/full/build/generated/upstream/python`，同时用 Android NDK 编译 arm64 加速库 `libgamesub_compat.so`：
 
 ```powershell
-# 1. 在项目根目录克隆上游 Veyra-LocalizationPlus 到 upstream/
+# 1. 克隆上游 Veyra-LocalizationPlus 到仓库根目录下的 upstream/
 mkdir upstream
 git clone https://github.com/liusihang/Veyra-LocalizationPlus.git upstream/Veyra-LocalizationPlus
 
-# 2. 生成适配后的上游 Python 与 arm64 原生库资源
-python prototype/full/prepare.py
-
-# 3. 使用 Gradle 编译 arm64-v8a APK（需配置 Android SDK 34、NDK 与 Python 3.10）
-cd prototype/full
-gradle assembleDebug -PgameSubBuildPython="path\to\python310\python.exe"
+# 2. 运行 prepare.py（必须通过 --ndk 指定 Android NDK 路径）
+python prototype/full/prepare.py --ndk "C:\Path\To\Android\Sdk\ndk\27.2.12479018"
 ```
 
-更多早期探针与架构细节请参考 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [docs/DEVICE_REPORT.md](docs/DEVICE_REPORT.md)。
+### 2. 运行 PC 满血算力协同服务端（前置条件）
+
+在启动 `pc-server/start_server.bat` 前，请确认已完成以下 4 项准备：
+1. 已执行上方步骤 1，生成 `prototype/full/build/generated/upstream/python`；
+2. PC 已安装 Python 3.10+ 并安装依赖：`pip install numpy scipy`；
+3. 已将整理好的 Veyra `2026.12.7` 数据库放到 `../GameSub-TV-Data/veyra-db/staged-2026.12.7/GameSub`（或 `%LOCALAPPDATA%\GameSub-TV\veyra-db\staged-2026.12.7\GameSub`）；
+4. 已安装 MinGW-w64 `g++`（加入系统 `PATH` 或设置环境变量 `MINGW_GXX`），首次启动时 `gamesub_pc_server.py` 会自动编译 `pc-server/native/gamesub_compat.dll`。
+
+随后双击 [pc-server/start_server.bat](pc-server/start_server.bat) 启动（静默后台运行用 [pc-server/start_silent.vbs](pc-server/start_silent.vbs)，停止用 [pc-server/stop_server.bat](pc-server/stop_server.bat)）。
+
+### 3. 从源码编译 Android APK（Gradle + Chaquopy）
+
+```powershell
+cd prototype/full
+gradle assembleDebug -PgameSubBuildPython="C:\Path\To\Python310\python.exe"
+```
+
+更多架构细节、设备调查与路线图见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[docs/DEVICE_REPORT.md](docs/DEVICE_REPORT.md)、[docs/UPSTREAM_ANALYSIS.md](docs/UPSTREAM_ANALYSIS.md) 与 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ---
 
 ## 致谢与开源许可
 
 - 核心音频指纹识别引擎与四库字幕数据源自开源项目 [Veyra-LocalizationPlus](https://github.com/liusihang/Veyra-LocalizationPlus)（GPL-3.0）。
-- 小米/红米显示器系统特性调研与工具参考了 [MiTV-Beekeeper-Tools](https://github.com/MiTV-Beekeeper/MiTV-Beekeeper-Tools)（GPL-3.0）、OBS-RadioSub（GPL-3.0）及社区开源工具。
+- 小米/红米显示器系统特性调研与参考源自 [MiTV-Beekeeper-Tools](https://github.com/MiTV-Beekeeper/MiTV-Beekeeper-Tools)（GPL-3.0）、OBS-RadioSub（GPL-3.0）及社区开源工具。
 - 本项目遵循 [**GNU General Public License v3.0**](LICENSE) 开源，仅供学习与技术交流使用。
