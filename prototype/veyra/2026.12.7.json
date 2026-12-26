@@ -1,0 +1,23 @@
+{
+  "edition": "2026.12.7",
+  "release": "https://github.com/liusihang/Veyra-LocalizationPlus/releases/tag/localizationplus-db-2026.12.7",
+  "download_base": "https://github.com/liusihang/Veyra-LocalizationPlus/releases/download/localizationplus-db-2026.12.7/",
+  "assets": {
+    "radio": {
+      "file": "LocalizationPlus-Database-Radio-2026.12.7.zip",
+      "sha256": "752cbc5989043e1823670ee5f25161eb730424a6d623ffcccd90371cb5705186"
+    },
+    "music": {
+      "file": "LocalizationPlus-Database-Music-2026.12.7.zip",
+      "sha256": "b8fa55e98699c6a19a0a9612b8650a69946d120b3231d70df1e56ea6a59be3d8"
+    },
+    "npc": {
+      "file": "LocalizationPlus-Database-NPC-2026.12.7.zip",
+      "sha256": "59e95a3fbc1a602ab12f02780d0c74ffccabf9b3a3e5015f47881e62a3efc991"
+    },
+    "police": {
+      "file": "LocalizationPlus-Database-Police-2026.12.7.zip",
+      "sha256": "9b7c8893a8080e6ed0accdd86ebab10e4b767629dffe839b774e8fa066429721"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+# Upstream third-party reference repositories (clone separately when building)
+upstream/
+
+# Compiled APKs, test media, native DLLs, and distribution packages
+prototype/dist/
+pc-server/native/*.dll
+*.apk
+*.aab
+*.dll
+*.so
+*.o
+*.obj
+*.mp4
+
+# Gradle & Android build outputs
+prototype/build/
+prototype/full/build/
+prototype/full/.gradle/
+.gradle/
+build/
+local.properties
+
+# Keystores & signing secrets
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+
+# Audio / subtitle databases & local dumps
+*.sqlite
+*.sqlite3
+*.db
+*.vhi
+*.vhb
+*.wav
+*.pcm
+local_dumps/
+captures/
+logs/
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
